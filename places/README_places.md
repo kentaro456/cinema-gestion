@@ -13,7 +13,8 @@ seulement après encaissement), **D07** (aucune réservation à l'avance).
 
 1. Copier le dossier `places/` à la racine du projet (à côté de `films/`, `salles/`…).
 2. Dans `config/settings.py`, ajouter `"places"` à `INSTALLED_APPS`.
-   Aucune route à ajouter pour l'instant (le module n'a pas encore de page).
+   Dans `config/urls.py`, ajouter la route de la page de démonstration (section 7) :
+   `path("places/", include("places.urls")),`
 3. Créer et appliquer la migration, puis lancer les tests :
 
 ```powershell
@@ -118,7 +119,27 @@ délai, il est libéré :
 Un verrou expiré **mais pas encore nettoyé** peut encore être confirmé : le client
 a peut-être déjà payé, il vaut mieux lui donner son billet que le refuser.
 
-## 6. Hypothèses à valider avec l'équipe
+## 6. Page de démonstration
+
+Adresse : **http://127.0.0.1:8000/places/demo/** (connexion requise).
+
+Elle reprend l'écran 3 de la maquette : tableau des séances (capacité, vendues, en
+cours, restantes, barre de remplissage, statut) et liste des ventes récentes.
+
+1. Cliquer sur « Créer les séances de démonstration » (4 séances fictives n°9001 à 9004).
+2. **Encaisser** : retient puis confirme N places (la séance se remplit).
+3. **Paiement en cours** : retient N places sans les vendre (colonne « En cours »).
+   Dans « Ventes et paiements récents », on peut ensuite **Confirmer le paiement**
+   ou **Abandonner** (les places sont rendues).
+4. **Annuler la vente** sur une vente confirmée : les places sont rendues.
+5. Demander plus de places qu'il n'en reste : la vente est refusée avec un message.
+6. « Réinitialiser la démo » supprime uniquement les séances n°9001 à 9004 et leurs ventes.
+
+La page n'existe que si `DEBUG = True` (sinon erreur 404) : elle ne doit pas être
+accessible en production. Elle n'utilise pas les modèles Séance / Film des autres
+modules : les titres et salles sont fictifs (`SEANCES_DEMO` dans `views.py`).
+
+## 7. Hypothèses à valider avec l'équipe
 
 - **Séance** référencée par `seance_id` (entier), car le modèle `Seance` n'existe pas encore.
   Quand il sera créé, remplacer par `models.OneToOneField("seances.Seance", …)` et refaire une migration.
@@ -126,4 +147,4 @@ a peut-être déjà payé, il vaut mieux lui donner son billet que le refuser.
 - **Annulation = vente entière.** Annuler un seul billet d'une vente n'est pas géré (la maquette n'a que « Annuler la vente »).
 - Les statuts « Terminée » et « En cours » de l'écran 3 dépendent de l'heure de la séance : ils relèvent du module Séances, pas de celui-ci.
 - Vendre pour une séance déjà commencée n'est pas contrôlé ici (c'est une règle de la billetterie).
-- Le module n'a pas encore de vue : l'écran 3 (« Séances et disponibilités ») viendra quand `Seance` et `Film` existeront.
+- La page de démo est provisoire : l'écran 3 définitif (« Séances et disponibilités ») viendra quand `Seance` et `Film` existeront.

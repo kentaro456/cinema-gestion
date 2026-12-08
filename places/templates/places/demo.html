@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Séances et disponibilités · démo</title>
+  <style>
+    :root {
+      --fond: #F4F6FB; --carte: #FFFFFF; --encre: #141B34; --gris: #5B6480; --trait: #E3E7F1;
+      --primaire: #2B4AF0; --primaire-clair: #E8ECFE;
+      --vert: #1F8A5B; --vert-clair: #E3F4EC;
+      --ambre: #B26A00; --ambre-clair: #FEF1D6; --ambre-barre: #F5A524;
+      --rouge: #DC2626; --rouge-clair: #FDE7E7;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--fond); color: var(--encre);
+           font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.45; }
+    .page { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+    header.titre { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    h1 { font-size: 24px; margin: 0; }
+    .sous-titre { color: var(--gris); margin: 4px 0 0; }
+    .pastille-demo { background: var(--ambre-clair); color: var(--ambre); font-weight: 600; font-size: 12px;
+                     padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+    a.retour { color: var(--primaire); text-decoration: none; font-weight: 500; }
+    a.retour:hover { text-decoration: underline; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 14px 16px; }
+    .kpi .etiquette { color: var(--gris); font-size: 13px; }
+    .kpi .valeur { font-size: 28px; font-weight: 700; margin-top: 2px; }
+
+    .message { padding: 10px 14px; border-radius: 10px; margin-bottom: 10px; font-weight: 500; }
+    .message.success { background: var(--vert-clair); color: var(--vert); }
+    .message.error { background: var(--rouge-clair); color: var(--rouge); }
+
+    section.carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+    section.carte > h2 { font-size: 16px; margin: 0; padding: 14px 16px; border-bottom: 1px solid var(--trait); }
+    .defilement { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
+    th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris);
+         padding: 10px 16px; background: #FAFBFE; }
+    td { padding: 12px 16px; border-top: 1px solid var(--trait); vertical-align: middle; }
+    td.nombre, th.nombre { text-align: right; font-variant-numeric: tabular-nums; }
+    .film { font-weight: 600; }
+    .detail { color: var(--gris); font-size: 13px; }
+
+    .barre { height: 8px; width: 140px; background: var(--trait); border-radius: 999px; overflow: hidden; display: flex; }
+    .barre .vendues { background: var(--primaire); }
+    .barre .en-cours { background: var(--ambre-barre); }
+    .pct { font-size: 12px; color: var(--gris); margin-top: 3px; }
+
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .badge.ouverte, .badge.ok { background: var(--vert-clair); color: var(--vert); }
+    .badge.presque_complete, .badge.attente { background: var(--ambre-clair); color: var(--ambre); }
+    .badge.complete, .badge.annule { background: var(--rouge-clair); color: var(--rouge); }
+    .badge.neutre { background: #EDEFF5; color: var(--gris); }
+
+    form.actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
+    input[type=number] { width: 64px; padding: 6px 8px; border: 1px solid var(--trait); border-radius: 8px; font: inherit; }
+    button { font: inherit; font-weight: 600; font-size: 13px; padding: 7px 12px; border-radius: 8px; cursor: pointer;
+             border: 1px solid transparent; }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--primaire-clair); outline-offset: 1px; }
+    .primaire { background: var(--primaire); color: #fff; }
+    .primaire:hover { background: #2340d6; }
+    .secondaire { background: #fff; color: var(--primaire); border-color: var(--primaire); }
+    .secondaire:hover { background: var(--primaire-clair); }
+    .danger { background: #fff; color: var(--rouge); border-color: var(--rouge); }
+    .danger:hover { background: var(--rouge-clair); }
+    .barre-outils { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--trait); background: #FAFBFE; }
+
+    .vide { padding: 28px 16px; text-align: center; color: var(--gris); }
+    .legende { display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--trait); font-size: 12px; color: var(--gris); }
+    .legende i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    .note { color: var(--gris); font-size: 13px; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header class="titre">
+    <div>
+      <h1>Séances et disponibilités<span class="pastille-demo">DÉMO</span></h1>
+      <p class="sous-titre">Module « Places et disponibilités » : capacité, décrément, annulation.</p>
+    </div>
+    <a class="retour" href="{% url 'home' %}">← Tableau de bord</a>
+  </header>
+
+  {% for message in messages %}
+    <div class="message {{ message.tags }}" role="status">{{ message }}</div>
+  {% endfor %}
+
+  <div class="kpis">
+    <div class="kpi"><div class="etiquette">Places vendues</div><div class="valeur">{{ kpi_vendues }}</div></div>
+    <div class="kpi"><div class="etiquette">Taux de remplissage</div><div class="valeur">{{ kpi_remplissage }} %</div></div>
+    <div class="kpi"><div class="etiquette">Paiements en cours (places retenues)</div><div class="valeur">{{ kpi_en_cours }}</div></div>
+    <div class="kpi"><div class="etiquette">Séances complètes</div><div class="valeur">{{ kpi_completes }}</div></div>
+  </div>
+
+  <section class="carte">
+    <h2>Séances</h2>
+    {% if demo_vide %}
+      <div class="vide">
+        <p>Aucune séance pour l'instant.</p>
+        <form method="post" action="{% url 'places:initialiser' %}">{% csrf_token %}
+          <button class="primaire" type="submit">Créer les séances de démonstration</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="defilement">
+        <table>
+          <thead>
+            <tr>
+              <th>Séance</th>
+              <th class="nombre">Capacité</th>
+              <th class="nombre">Vendues</th>
+              <th class="nombre">En cours</th>
+              <th class="nombre">Restantes</th>
+              <th>Remplissage</th>
+              <th>Statut</th>
+              <th>Vente</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for s in seances %}
+            <tr>
+              <td>
+                <div class="film">{{ s.film }}</div>
+                <div class="detail">{% if s.heure %}{{ s.heure }} · {{ s.salle }} · {% endif %}n°{{ s.id }}</div>
+              </td>
+              <td class="nombre">{{ s.capacite }}</td>
+              <td class="nombre">{{ s.vendues }}</td>
+              <td class="nombre">{{ s.en_cours }}</td>
+              <td class="nombre"><strong>{{ s.restantes }}</strong></td>
+              <td>
+                <div class="barre" role="img" aria-label="{{ s.pct_vendues }} % vendus, {{ s.pct_en_cours }} % en cours de vente">
+                  <span class="vendues" style="width: {{ s.pct_vendues }}%"></span>
+                  <span class="en-cours" style="width: {{ s.pct_en_cours }}%"></span>
+                </div>
+                <div class="pct">{{ s.pct_vendues }} % vendus</div>
+              </td>
+              <td><span class="badge {{ s.statut_code }}">{{ s.statut_libelle }}</span></td>
+              <td>
+                <form class="actions" method="post">{% csrf_token %}
+                  <label class="detail" for="n{{ s.id }}">Places</label>
+                  <input id="n{{ s.id }}" type="number" name="nombre" value="1" min="1" max="200">
+                  <button class="primaire" type="submit" formaction="{% url 'places:encaisser' s.id %}">Encaisser</button>
+                  <button class="secondaire" type="submit" formaction="{% url 'places:demarrer_paiement' s.id %}"
+                          title="Retient les places sans confirmer le paiement">Paiement en cours</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="legende">
+        <span><i style="background: var(--primaire)"></i>Vendues</span>
+        <span><i style="background: var(--ambre-barre)"></i>Retenues pendant un paiement</span>
+      </div>
+      <div class="barre-outils">
+        <form method="post" action="{% url 'places:initialiser' %}">{% csrf_token %}
+          <button class="secondaire" type="submit">Ajouter les séances de démonstration manquantes</button>
+        </form>
+        <form method="post" action="{% url 'places:reinitialiser' %}"
+              onsubmit="return confirm('Supprimer les séances de démonstration et leurs ventes ?');">{% csrf_token %}
+          <button class="danger" type="submit">Réinitialiser la démo</button>
+        </form>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="carte">
+    <h2>Ventes et paiements récents</h2>
+    {% if ventes %}
+      <div class="defilement">
+        <table>
+          <thead>
+            <tr>
+              <th>Référence</th><th>Séance</th><th class="nombre">Places</th><th>État</th><th>Heure</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for v in ventes %}
+            <tr>
+              <td><code>{{ v.court }}</code></td>
+              <td>{{ v.seance }}</td>
+              <td class="nombre">{{ v.nombre }}</td>
+              <td><span class="badge {{ v.badge }}">{{ v.statut_libelle }}</span></td>
+              <td>{{ v.heure|date:"H:i:s" }}</td>
+              <td>
+                {% if v.statut == "actif" %}
+                  <form class="actions" method="post">{% csrf_token %}
+                    <button class="primaire" type="submit" formaction="{% url 'places:confirmer' v.reference %}">Confirmer le paiement</button>
+                    <button class="secondaire" type="submit" formaction="{% url 'places:liberer' v.reference %}">Abandonner</button>
+                  </form>
+                {% elif v.statut == "confirme" %}
+                  <form class="actions" method="post" action="{% url 'places:annuler' v.reference %}">{% csrf_token %}
+                    <button class="danger" type="submit">Annuler la vente</button>
+                  </form>
+                {% else %}
+                  <span class="detail">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="vide">Aucune vente pour l'instant. Utilise « Encaisser » ou « Paiement en cours » dans le tableau ci-dessus.</div>
+    {% endif %}
+  </section>
+
+  <p class="note">
+    « Paiement en cours » retient les places pendant 5 minutes sans les vendre (règle RG07). Elles sont vendues à la
+    confirmation du paiement, ou rendues si le paiement est abandonné. Les séances affichées ici sont fictives.
+  </p>
+</div>
+</body>
+</html>

@@ -10,8 +10,10 @@ UPDATE conditionnel utilisé dans services.py est le même sur les deux bases.
 import threading
 from datetime import timedelta
 
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError, connection, transaction
-from django.test import TestCase, TransactionTestCase, skipUnlessDBFeature
+from django.test import TestCase, TransactionTestCase, override_settings, skipUnlessDBFeature
+from django.urls import reverse
 
 from .exceptions import (
     CapaciteInvalide,
@@ -290,3 +292,88 @@ class ConcurrenceTests(TransactionTestCase):
         resultats = self._lancer(lambda: annuler_vente(verrou.reference).reference, 10)
         self.assertEqual(len([r for r in resultats if not isinstance(r, str)]), 1)
         self.assertEqual(etat_des_places(SEANCE).places_restantes, 10)
+
+
+@override_settings(DEBUG=True)  # le test runner force DEBUG=False ; la page de démo en a besoin
+class PageDemoTests(TestCase):
+    """Nécessite `path("places/", include("places.urls"))` dans config/urls.py."""
+
+    def setUp(self):
+        self.utilisateur = get_user_model().objects.create_user("testeur", password="mdp-de-test-123")
+        self.client.force_login(self.utilisateur)
+
+    def _initialiser(self):
+        self.client.post(reverse("places:initialiser"))
+
+    def test_la_page_exige_une_connexion(self):
+        self.client.logout()
+        reponse = self.client.get(reverse("places:demo"))
+        self.assertEqual(reponse.status_code, 302)
+
+    @override_settings(DEBUG=False)
+    def test_la_page_n_existe_pas_hors_mode_developpement(self):
+        self.assertEqual(self.client.get(reverse("places:demo")).status_code, 404)
+
+    def test_les_actions_refusent_le_get(self):
+        self.assertEqual(self.client.get(reverse("places:initialiser")).status_code, 405)
+
+    def test_initialiser_puis_afficher(self):
+        self._initialiser()
+        self.assertEqual(Disponibilite.objects.count(), 4)
+        reponse = self.client.get(reverse("places:demo"))
+        self.assertContains(reponse, "Conclave")
+        self.assertContains(reponse, "Bientôt complet")
+
+    def test_initialiser_deux_fois_ne_duplique_rien(self):
+        self._initialiser()
+        self._initialiser()
+        self.assertEqual(Disponibilite.objects.count(), 4)
+
+    def test_encaisser_decremente(self):
+        self._initialiser()
+        self.client.post(reverse("places:encaisser", args=[9003]), {"nombre": "3"})
+        d = Disponibilite.objects.get(seance_id=9003)
+        self.assertEqual((d.places_vendues, d.places_verrouillees), (115, 0))
+
+    def test_encaisser_trop_de_places_est_refuse_et_explique(self):
+        self._initialiser()
+        reponse = self.client.post(reverse("places:encaisser", args=[9002]), {"nombre": "999"}, follow=True)
+        self.assertEqual(Disponibilite.objects.get(seance_id=9002).places_vendues, 84)
+        self.assertContains(reponse, "il ne reste que 6 place(s)")
+
+    def test_nombre_non_numerique(self):
+        self._initialiser()
+        self.client.post(reverse("places:encaisser", args=[9003]), {"nombre": "abc"})
+        self.assertEqual(Disponibilite.objects.get(seance_id=9003).places_vendues, 112)
+
+    def test_paiement_en_cours_puis_confirmation(self):
+        self._initialiser()
+        self.client.post(reverse("places:demarrer_paiement", args=[9004]), {"nombre": "4"})
+        d = Disponibilite.objects.get(seance_id=9004)
+        self.assertEqual((d.places_vendues, d.places_verrouillees), (23, 4))
+        verrou = Verrou.objects.get()
+        self.client.post(reverse("places:confirmer", args=[verrou.reference]))
+        d.refresh_from_db()
+        self.assertEqual((d.places_vendues, d.places_verrouillees), (27, 0))
+
+    def test_paiement_abandonne_rend_les_places(self):
+        self._initialiser()
+        self.client.post(reverse("places:demarrer_paiement", args=[9004]), {"nombre": "4"})
+        verrou = Verrou.objects.get()
+        self.client.post(reverse("places:liberer", args=[verrou.reference]))
+        self.assertEqual(Disponibilite.objects.get(seance_id=9004).places_restantes, 127)
+
+    def test_annuler_une_vente_depuis_la_page(self):
+        self._initialiser()
+        self.client.post(reverse("places:encaisser", args=[9003]), {"nombre": "5"})
+        verrou = Verrou.objects.get()
+        self.client.post(reverse("places:annuler", args=[verrou.reference]))
+        self.assertEqual(Disponibilite.objects.get(seance_id=9003).places_vendues, 112)
+
+    def test_reinitialiser_ne_supprime_que_la_demo(self):
+        self._initialiser()
+        creer_disponibilite(1, 100)  # une « vraie » séance
+        self.client.post(reverse("places:encaisser", args=[9003]), {"nombre": "1"})
+        self.client.post(reverse("places:reinitialiser"))
+        self.assertEqual(list(Disponibilite.objects.values_list("seance_id", flat=True)), [1])
+        self.assertEqual(Verrou.objects.count(), 0)
