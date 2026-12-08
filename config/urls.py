@@ -18,6 +18,7 @@ urlpatterns = [
     path("salles/", include("salles.urls")),     # module salles
     path("seances/", include("seances.urls")),   # tâche 4.2
     path("billetterie/", include("billetterie.urls")),  # module billetterie
+    path("places/", include("places.urls")),     # tâche 4.1
 ]
 
 if settings.DEBUG:

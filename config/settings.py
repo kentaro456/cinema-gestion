@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "salles",        # gestion des salles (module attribué à un autre membre)
     "seances",       # programmation des séances (tâche 4.2)
     "billetterie",   # ventes et billets (module attribué à un autre membre)
+    "places",        # places et disponibilités (capacité, décrément, annulation)
 ]
 
 MIDDLEWARE = [
