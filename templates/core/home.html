@@ -15,7 +15,10 @@
           <div class="card-body">
             <h2 class="h6 text-uppercase text-muted mb-2">{{ module.nom }}</h2>
             <p class="mb-3">{{ module.description }}</p>
-            <span class="badge text-bg-secondary">{{ module.statut }}</span>
+            <span class="badge {% if module.url_name %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ module.statut }}</span>
+            {% if module.url_name %}
+              <a class="stretched-link" href="{% url module.url_name %}" aria-label="Ouvrir le module {{ module.nom }}"></a>
+            {% endif %}
           </div>
         </div>
       </div>
@@ -26,7 +29,6 @@
     <div class="card-body">
       <h2 class="h5">Prochaines étapes</h2>
       <ul class="mb-0">
-        <li>Module <strong>Films &amp; Séances</strong> : ajout des films, programmation et contrôle des conflits d'horaires.</li>
         <li>Module <strong>Billetterie</strong> : développé par un autre membre de l'équipe ; la structure est prête pour l'accueillir.</li>
         <li>Consultation des ventes : tâche 4.5, à partir du modèle de données de la billetterie.</li>
       </ul>

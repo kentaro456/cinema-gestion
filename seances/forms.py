@@ -8,7 +8,7 @@ class SeanceForm(forms.ModelForm):
 
     debut = forms.DateTimeField(
         label="Date et heure de début",
-        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local", "class": "form-control"}, format="%Y-%m-%dT%H:%M"),
         input_formats=["%Y-%m-%dT%H:%M"],
     )
 
@@ -16,3 +16,7 @@ class SeanceForm(forms.ModelForm):
         model = Seance
         fields = ["film", "salle", "debut"]
         labels = {"film": "Film", "salle": "Salle"}
+        widgets = {
+            "film": forms.Select(attrs={"class": "form-select"}),
+            "salle": forms.Select(attrs={"class": "form-select"}),
+        }

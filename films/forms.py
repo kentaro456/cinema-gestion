@@ -15,8 +15,9 @@ class FilmForm(forms.ModelForm):
             "synopsis": "Synopsis (facultatif)",
         }
         widgets = {
-            "duree_minutes": forms.NumberInput(attrs={"min": 1}),
-            "synopsis": forms.Textarea(attrs={"rows": 4}),
+            "titre": forms.TextInput(attrs={"class": "form-control"}),
+            "duree_minutes": forms.NumberInput(attrs={"class": "form-control", "min": 1}),
+            "synopsis": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
         }
 
     def clean_titre(self):
