@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Films{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0">Films</h1>
+    <a class="btn btn-primary" href="{% url 'films:creer' %}">+ Ajouter un film</a>
+  </div>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-6 col-lg-4">
+      <input type="search" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Rechercher un titre…" aria-label="Rechercher un titre">
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-outline-secondary">Rechercher</button>
+    </div>
+  </form>
+
+  {% if films %}
+    <div class="card shadow-sm border-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Titre</th>
+              <th scope="col">Durée</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for film in films %}
+              <tr>
+                <td><a href="{{ film.get_absolute_url }}">{{ film.titre }}</a></td>
+                <td>{{ film.duree_minutes }} min</td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'films:modifier' film.pk %}">Modifier</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-light border">
+      {% if request.GET.q %}Aucun film ne correspond à « {{ request.GET.q }} ».{% else %}Aucun film enregistré pour le moment.{% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

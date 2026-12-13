@@ -170,3 +170,12 @@ LOGOUT_REDIRECT_URL = "home"        # après déconnexion
 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# --------------------------------------------------------------------------
+# Séances
+# --------------------------------------------------------------------------
+
+# Intervalle minimal, en minutes, entre deux séances d'une même salle
+# (nettoyage / publicité). Modifiable via la variable d'environnement.
+SEANCE_INTERVALLE_MINUTES = int(os.environ.get("SEANCE_INTERVALLE_MINUTES", "15"))

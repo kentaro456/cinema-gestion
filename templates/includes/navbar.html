@@ -13,9 +13,14 @@
           <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Accueil</a>
         </li>
         {# Ces liens seront activés par chaque module lors de son intégration. #}
-        <li class="nav-item"><span class="nav-link disabled" title="Module films : tâche 4.2">Films</span></li>
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.app_name == 'films' %}active{% endif %}" href="{% url 'films:liste' %}">Films</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.app_name == 'seances' %}active{% endif %}" href="{% url 'seances:liste' %}">Séances</a></li>
+        {% else %}
+          <li class="nav-item"><span class="nav-link disabled">Films</span></li>
+          <li class="nav-item"><span class="nav-link disabled">Séances</span></li>
+        {% endif %}
         <li class="nav-item"><span class="nav-link disabled" title="Module salles">Salles</span></li>
-        <li class="nav-item"><span class="nav-link disabled" title="Module séances : tâche 4.2">Séances</span></li>
         <li class="nav-item"><span class="nav-link disabled" title="Module billetterie">Billetterie</span></li>
       </ul>
 

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Séances{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0">Séances programmées</h1>
+    <a class="btn btn-primary" href="{% url 'seances:creer' %}">+ Programmer une séance</a>
+  </div>
+  <p class="text-muted small mb-4">Intervalle minimal entre deux séances d'une même salle : {{ intervalle }} min.</p>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-4 col-lg-3">
+      <input type="date" name="date" value="{{ date_filtre }}" class="form-control" aria-label="Filtrer par date">
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
+      {% if date_filtre %}<a class="btn btn-link" href="{% url 'seances:liste' %}">Tout afficher</a>{% endif %}
+    </div>
+  </form>
+
+  {% if seances %}
+    <div class="card shadow-sm border-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Début</th>
+              <th scope="col">Fin</th>
+              <th scope="col">Film</th>
+              <th scope="col">Salle</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for seance in seances %}
+              <tr>
+                <td>{{ seance.debut|date:"D j M Y" }}</td>
+                <td>{{ seance.debut|date:"H:i" }}</td>
+                <td>{{ seance.fin|date:"H:i" }}</td>
+                <td><a href="{{ seance.film.get_absolute_url }}">{{ seance.film.titre }}</a></td>
+                <td>{{ seance.salle.nom }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-light border">Aucune séance{% if date_filtre %} pour cette date{% endif %}.</div>
+  {% endif %}
+{% endblock %}

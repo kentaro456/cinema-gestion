@@ -1,12 +1,9 @@
-"""
-Enregistrement des modèles de « Salles » dans l'interface d'administration.
+from django.contrib import admin
 
-Exemple (à décommenter quand un modèle existe) :
-    from django.contrib import admin
-    from .models import MonModele
+from .models import Salle
 
-    @admin.register(MonModele)
-    class MonModeleAdmin(admin.ModelAdmin):
-        list_display = ("id",)
-"""
-from django.contrib import admin  # noqa: F401
+
+@admin.register(Salle)
+class SalleAdmin(admin.ModelAdmin):
+    list_display = ("nom", "capacite")
+    search_fields = ("nom",)
