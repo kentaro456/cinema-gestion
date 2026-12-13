@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
@@ -19,6 +20,7 @@ class FilmModelTests(TestCase):
 class FilmViewsTests(TestCase):
     def setUp(self):
         self.utilisateur = get_user_model().objects.create_user(username="gerant_films", password="Mot-de-passe-test-42!")
+        self.utilisateur.groups.add(Group.objects.get(name="Programmateur"))
         self.film = Film.objects.create(titre="Le Voyage", duree_minutes=95, synopsis="Un voyage.")
 
     def test_liste_reservee_aux_utilisateurs_connectes(self):

@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -66,6 +67,7 @@ class SeanceMetierTests(TestCase):
 class SeanceVuesTests(TestCase):
     def setUp(self):
         self.utilisateur = get_user_model().objects.create_user(username="programmateur", password="Mot-de-passe-test-42!")
+        self.utilisateur.groups.add(Group.objects.get(name="Programmateur"))
         self.film = Film.objects.create(titre="Film programmé", duree_minutes=90)
         self.salle = Salle.objects.create(nom="Salle principale", capacite=120)
         Seance.objects.create(film=self.film, salle=self.salle, debut=heure("2026-12-21 18:00"))

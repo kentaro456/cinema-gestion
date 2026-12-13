@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import FilmForm
@@ -34,9 +34,10 @@ class FilmDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-class FilmCreateView(LoginRequiredMixin, CreateView):
+class FilmCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """Ajout d'un film."""
 
+    permission_required = "films.add_film"
     model = Film
     form_class = FilmForm
     template_name = "films/film_form.html"
@@ -47,9 +48,10 @@ class FilmCreateView(LoginRequiredMixin, CreateView):
         return response
 
 
-class FilmUpdateView(LoginRequiredMixin, UpdateView):
+class FilmUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     """Modification d'un film."""
 
+    permission_required = "films.change_film"
     model = Film
     form_class = FilmForm
     template_name = "films/film_form.html"

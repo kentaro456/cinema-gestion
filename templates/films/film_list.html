@@ -5,7 +5,7 @@
 {% block content %}
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <h1 class="h3 mb-0">Films</h1>
-    <a class="btn btn-primary" href="{% url 'films:creer' %}">+ Ajouter un film</a>
+    {% if perms.films.add_film %}<a class="btn btn-primary" href="{% url 'films:creer' %}">+ Ajouter un film</a>{% endif %}
   </div>
 
   <form method="get" class="row g-2 mb-3">
@@ -34,7 +34,7 @@
                 <td><a href="{{ film.get_absolute_url }}">{{ film.titre }}</a></td>
                 <td>{{ film.duree_minutes }} min</td>
                 <td class="text-end">
-                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'films:modifier' film.pk %}">Modifier</a>
+                  {% if perms.films.change_film %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'films:modifier' film.pk %}">Modifier</a>{% endif %}
                 </td>
               </tr>
             {% endfor %}

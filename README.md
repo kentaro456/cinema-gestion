@@ -104,3 +104,20 @@ python manage.py test
 ## 8. Travailler en équipe avec Git
 
 Ne jamais committer `.env`, `db.sqlite3` ni `.venv/` : ils sont exclus par `.gitignore`.
+
+## 9. Rôles
+
+`python manage.py migrate` crée trois rôles (groupes Django) :
+
+| Rôle | Droits actuels |
+|---|---|
+| Programmateur | consulter ; ajouter et modifier les films ; programmer les séances |
+| Agent de billetterie | consulter les films, salles et séances |
+| Gestionnaire | consulter ; gérer les salles (via `/admin/`) |
+
+Pour attribuer un rôle : `/admin/` → Utilisateurs → choisir le compte → Groupes. La gestion des salles passant par
+l'administration, le compte du Gestionnaire doit aussi avoir « Statut équipe ». Un superutilisateur a tous les droits.
+
+Pour protéger une page dans un autre module : ajouter `PermissionRequiredMixin` (ou `@permission_required`) et
+compléter les droits du rôle par une migration dans ce module.
+

@@ -2,7 +2,7 @@ from datetime import date
 
 from django.contrib import messages
 from django.urls import reverse
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.views.generic import CreateView, ListView
 
 from .forms import SeanceForm
@@ -35,9 +35,10 @@ class SeanceListView(LoginRequiredMixin, ListView):
         return context
 
 
-class SeanceCreateView(LoginRequiredMixin, CreateView):
+class SeanceCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     """Programmation d'une nouvelle séance."""
 
+    permission_required = "seances.add_seance"
     model = Seance
     form_class = SeanceForm
     template_name = "seances/seance_form.html"

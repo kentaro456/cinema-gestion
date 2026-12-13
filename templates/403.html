@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Accès refusé{% endblock %}
+
+{% block content %}
+  <div class="alert alert-warning">
+    <h1 class="h4">Accès refusé</h1>
+    <p class="mb-2">Votre rôle ne permet pas d'effectuer cette action. Demandez à un administrateur de vous attribuer le bon rôle.</p>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'home' %}">Retour à l'accueil</a>
+  </div>
+{% endblock %}
